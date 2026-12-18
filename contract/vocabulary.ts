@@ -50,7 +50,7 @@ export type ChangeSetState = 'reading' | 'ready' | 'done' | 'dismissed' | 'faile
 export type ChangeKind = 'new_entry' | 'entry_fill' | 'new_claim' | 'receipt' | 'raw_text' | 'entry_conflict' | 'claim_conflict' | 'story_conflict' | 'claim_retire' | 'new_story' | 'story_tag' | 'interview_debrief' | 'new_question' | 'new_job' | 'application_stage' | 'new_target' | 'loop_note';
 export type ChangeState = 'pending' | 'applied' | 'kept' | 'both' | 'edited' | 'dismissed' | 'stale';
 export type Resolution = 'current' | 'incoming' | 'both' | 'edit';
-export type DecidedVia = 'one' | 'additions' | 'suggested' | 'closed';
+export type DecidedVia = 'one' | 'additions' | 'suggested' | 'closed' | 'assistant' | 'undone';
 export type ApplicationStage = 'applied' | 'acknowledged' | 'screening' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'ghosted';
 export type ApplicationOrigin = 'applied' | 'recruiter' | 'referral' | 'imported' | 'other';
 export type InterviewPurpose = 'real' | 'practice';
@@ -65,7 +65,7 @@ export type EquityKind = 'none' | 'rsu' | 'options' | 'other';
 export type ReminderKind = 'custom' | 'follow_up';
 export type AgendaKind = 'interview' | 'offer_deadline' | 'reminder';
 export type SeniorityBand = 'junior_ic' | 'ic' | 'staff' | 'manager' | 'director' | 'vp' | 'svp' | 'c';
-export type Screen = 'today' | 'jobs' | 'pipeline' | 'inbox' | 'coach' | 'experience' | 'resume' | 'stories' | 'growth' | 'preferences' | 'documents' | 'practice' | 'questions' | 'progress' | 'settings';
+export type Screen = 'today' | 'jobs' | 'pipeline' | 'inbox' | 'coach' | 'experience' | 'resume' | 'stories' | 'people' | 'campaigns' | 'facts' | 'activity' | 'preferences' | 'documents' | 'practice' | 'questions' | 'progress' | 'settings';
 
 export const CORE_SIGNALS: CoreSignal[] = ["Ownership and results", "Leadership and influence", "Conflict and disagreement", "Ambiguity and judgment", "Learning and growth", "Communication", "Collaboration", "Customer and user focus", "Technical depth"];
 export const STORY_STATES: StoryState[] = ["draft", "rehearsed", "battle_tested"];
@@ -280,12 +280,14 @@ export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
 export const CONFLICT_KINDS: ChangeKind[] = ["entry_conflict", "claim_conflict", "story_conflict", "claim_retire", "application_stage"];
 export const CHANGE_STATES: ChangeState[] = ["pending", "applied", "kept", "both", "edited", "dismissed", "stale"];
 export const RESOLUTIONS: Resolution[] = ["current", "incoming", "both", "edit"];
-export const DECIDED_VIA: DecidedVia[] = ["one", "additions", "suggested", "closed"];
+export const DECIDED_VIA: DecidedVia[] = ["one", "additions", "suggested", "closed", "assistant", "undone"];
 export const DECIDED_VIA_LABELS: Record<DecidedVia, string> = {
   "one": "Decided by you",
   "additions": "Added with the other new things",
   "suggested": "Accepted with all suggested",
-  "closed": "Left out when the import was closed"
+  "closed": "Left out when the import was closed",
+  "assistant": "Saved by your assistant, as you allowed",
+  "undone": "Undone"
 };
 export const SEARCH_STATUS_LABELS: Record<SearchStatus, string> = {
   "active": "Actively looking",
@@ -377,7 +379,10 @@ export const SCREEN_LABELS: Record<Screen, string> = {
   "experience": "Experience",
   "resume": "Résumé",
   "stories": "Stories",
-  "growth": "Growth",
+  "people": "People",
+  "campaigns": "Campaigns",
+  "facts": "About you",
+  "activity": "Activity",
   "preferences": "Search preferences",
   "documents": "Documents",
   "practice": "Practice",
@@ -2515,3 +2520,181 @@ export function roleLabel(role: RoleInLoop): string {
     unknown: 'Not known yet',
   }[role];
 }
+
+
+export type ContactKind = 'recruiter' | 'hiring_manager' | 'referrer' | 'peer' | 'interviewer' | 'founder' | 'other';
+export const CONTACT_KINDS: ContactKind[] = ["recruiter", "hiring_manager", "referrer", "peer", "interviewer", "founder", "other"];
+export const CONTACT_KIND_LABELS: Record<ContactKind, string> = {
+  "recruiter": "Recruiter",
+  "hiring_manager": "Hiring manager",
+  "referrer": "Referrer",
+  "peer": "Peer",
+  "interviewer": "Interviewer",
+  "founder": "Founder",
+  "other": "Other"
+};
+export type RoleSource = 'mail' | 'signature' | 'bounce' | 'agent' | 'you';
+export const ROLE_SOURCES: RoleSource[] = ["mail", "signature", "bounce", "agent", "you"];
+export const ROLE_SOURCE_LABELS: Record<RoleSource, string> = {
+  "mail": "From their email address",
+  "signature": "From their email signature",
+  "bounce": "Their work email bounced",
+  "agent": "Saved by an assistant",
+  "you": "You said"
+};
+export type Channel = 'email' | 'linkedin' | 'call' | 'meeting' | 'text' | 'in_person' | 'other';
+export const CHANNELS: Channel[] = ["email", "linkedin", "call", "meeting", "text", "in_person", "other"];
+export const CHANNEL_LABELS: Record<Channel, string> = {
+  "email": "Email",
+  "linkedin": "LinkedIn",
+  "call": "Call",
+  "meeting": "Meeting",
+  "text": "Text",
+  "in_person": "In person",
+  "other": "Other"
+};
+export type InteractionSource = 'gmail' | 'granola' | 'claude_meetings' | 'gemini_notes' | 'zoom' | 'linkedin' | 'agent' | 'you';
+export const INTERACTION_SOURCES: InteractionSource[] = ["gmail", "granola", "claude_meetings", "gemini_notes", "zoom", "linkedin", "agent", "you"];
+export const INTERACTION_SOURCE_LABELS: Record<InteractionSource, string> = {
+  "gmail": "Gmail",
+  "granola": "Granola",
+  "claude_meetings": "Claude meetings",
+  "gemini_notes": "Notes by Gemini",
+  "zoom": "Zoom",
+  "linkedin": "LinkedIn",
+  "agent": "An assistant",
+  "you": "You"
+};
+export type FactKey = 'citizenship' | 'work_authorisation' | 'sponsorship' | 'location' | 'relocation' | 'remote' | 'start_date' | 'notice_period' | 'salary_target' | 'salary_current' | 'phone' | 'email' | 'linkedin' | 'website' | 'pronouns' | 'clearance' | 'travel';
+export const FACT_KEYS: FactKey[] = ["citizenship", "work_authorisation", "sponsorship", "location", "relocation", "remote", "start_date", "notice_period", "salary_target", "salary_current", "phone", "email", "linkedin", "website", "pronouns", "clearance", "travel"];
+export const FACT_KEY_LABELS: Record<FactKey, string> = {
+  "citizenship": "Citizenship",
+  "work_authorisation": "Work authorisation",
+  "sponsorship": "Visa sponsorship",
+  "location": "Where you are based",
+  "relocation": "Relocation",
+  "remote": "Remote or on site",
+  "start_date": "Earliest start",
+  "notice_period": "Notice period",
+  "salary_target": "Target pay",
+  "salary_current": "Current pay",
+  "phone": "Phone",
+  "email": "Email",
+  "linkedin": "LinkedIn",
+  "website": "Website",
+  "pronouns": "Pronouns",
+  "clearance": "Security clearance",
+  "travel": "Travel"
+};
+export type FactUseKind = 'asked' | 'answered' | 'application' | 'draft' | 'cv' | 'message';
+export const FACT_USE_KINDS: FactUseKind[] = ["asked", "answered", "application", "draft", "cv", "message"];
+export const FACT_USE_KIND_LABELS: Record<FactUseKind, string> = {
+  "asked": "Asked",
+  "answered": "Answered",
+  "application": "Application",
+  "draft": "Draft",
+  "cv": "CV",
+  "message": "Message"
+};
+export type CampaignMemberState = 'planned' | 'sent' | 'bounced' | 'replied' | 'no_reply' | 'declined' | 'converted';
+export const CAMPAIGN_MEMBER_STATES: CampaignMemberState[] = ["planned", "sent", "bounced", "replied", "no_reply", "declined", "converted"];
+export const CAMPAIGN_MEMBER_STATE_LABELS: Record<CampaignMemberState, string> = {
+  "planned": "Planned",
+  "sent": "Sent",
+  "bounced": "Bounced",
+  "replied": "Replied",
+  "no_reply": "No reply",
+  "declined": "Declined",
+  "converted": "Led somewhere"
+};
+export type WriteKind = 'contact' | 'contact_move' | 'interaction' | 'fact_use' | 'campaign' | 'question' | 'job' | 'target' | 'stage' | 'debrief' | 'loop_note' | 'fact' | 'entry' | 'claim' | 'story' | 'notes';
+export const WRITE_KINDS: WriteKind[] = ["contact", "contact_move", "interaction", "fact_use", "campaign", "question", "job", "target", "stage", "debrief", "loop_note", "fact", "entry", "claim", "story", "notes"];
+export const WRITE_KIND_LABELS: Record<WriteKind, string> = {
+  "contact": "Add or update a contact",
+  "contact_move": "Record that someone moved",
+  "interaction": "Log a call, meeting or message",
+  "fact_use": "Note where a fact was asked or used",
+  "campaign": "Run an outreach campaign",
+  "question": "Add an interview question",
+  "job": "Add a job",
+  "target": "Add a company to watch",
+  "stage": "Move an application's stage",
+  "debrief": "Record how an interview went",
+  "loop_note": "Add a note to a hiring process",
+  "fact": "Change a fact about you",
+  "entry": "Add or edit a career entry",
+  "claim": "Add or change a claim",
+  "story": "Add or change a story",
+  "notes": "Add notes to an entry"
+};
+export type WriteMode = 'save' | 'confirm' | 'review' | 'never';
+export const WRITE_MODES: WriteMode[] = ["save", "confirm", "review", "never"];
+export const WRITE_MODE_LABELS: Record<WriteMode, string> = {
+  "save": "Save straight away",
+  "confirm": "Ask me in the chat first",
+  "review": "Wait for me in Tessera",
+  "never": "Never"
+};
+export type BackgroundThinking = 'tessera' | 'agent';
+export const BACKGROUND_THINKINGS: BackgroundThinking[] = ["tessera", "agent"];
+export const BACKGROUND_THINKING_LABELS: Record<BackgroundThinking, string> = {
+  "tessera": "Tessera does it in the background",
+  "agent": "Wait for my assistant"
+};
+export type AgentTaskKind = 'draft_reply' | 'interview_prep' | 'contact_brief' | 'follow_up';
+export const AGENT_TASK_KINDS: AgentTaskKind[] = ["draft_reply", "interview_prep", "contact_brief", "follow_up"];
+export const AGENT_TASK_KIND_LABELS: Record<AgentTaskKind, string> = {
+  "draft_reply": "Draft a reply",
+  "interview_prep": "Prepare for an interview",
+  "contact_brief": "Brief on a contact",
+  "follow_up": "Suggest a follow-up"
+};
+// Which group each kind an assistant can change belongs to, the groups' names, and
+// the mode each kind starts in before the person changes it.
+export const WRITE_KIND_GROUPS: Record<string, WriteKind[]> = {
+  "observations": [
+    "contact",
+    "contact_move",
+    "interaction",
+    "fact_use",
+    "campaign",
+    "question"
+  ],
+  "pipeline": [
+    "job",
+    "target",
+    "stage",
+    "debrief",
+    "loop_note"
+  ],
+  "about_you": [
+    "fact",
+    "entry",
+    "claim",
+    "story",
+    "notes"
+  ]
+};
+export const WRITE_KIND_GROUP_LABELS: Record<string, string> = {
+  "observations": "What happened",
+  "pipeline": "Your search",
+  "about_you": "About you"
+};
+export const WRITE_MODE_DEFAULTS: Record<WriteKind, WriteMode> = {
+  "contact": "save",
+  "contact_move": "save",
+  "interaction": "save",
+  "fact_use": "save",
+  "campaign": "save",
+  "question": "save",
+  "job": "save",
+  "target": "save",
+  "stage": "save",
+  "debrief": "save",
+  "loop_note": "save",
+  "fact": "confirm",
+  "entry": "confirm",
+  "claim": "confirm",
+  "story": "confirm",
+  "notes": "confirm"
+};
