@@ -2596,10 +2596,11 @@ export const FACT_USE_KIND_LABELS: Record<FactUseKind, string> = {
   "cv": "CV",
   "message": "Message"
 };
-export type CampaignMemberState = 'planned' | 'sent' | 'bounced' | 'replied' | 'no_reply' | 'declined' | 'converted';
-export const CAMPAIGN_MEMBER_STATES: CampaignMemberState[] = ["planned", "sent", "bounced", "replied", "no_reply", "declined", "converted"];
+export type CampaignMemberState = 'planned' | 'requested' | 'sent' | 'bounced' | 'replied' | 'no_reply' | 'declined' | 'converted';
+export const CAMPAIGN_MEMBER_STATES: CampaignMemberState[] = ["planned", "requested", "sent", "bounced", "replied", "no_reply", "declined", "converted"];
 export const CAMPAIGN_MEMBER_STATE_LABELS: Record<CampaignMemberState, string> = {
   "planned": "Planned",
+  "requested": "Request pending",
   "sent": "Sent",
   "bounced": "Bounced",
   "replied": "Replied",
